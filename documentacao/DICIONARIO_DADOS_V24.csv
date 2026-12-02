@@ -1,0 +1,54 @@
+﻿variavel,camada,tipo,descricao,origem_regra,uso_no_artigo
+id,fonte/bruta,VARCHAR,Identificador do contrato,Fonte Comprasnet; chave de deduplicação,Universo e junções
+source_year,fonte/bruta,INTEGER,Ano do arquivo/snapshot de origem,Metadado de carga,Prioridade na deduplicação
+source_file,fonte/bruta,VARCHAR,Arquivo de origem do registro,Metadado de carga,Manifesto das fontes
+source_url,fonte/bruta,VARCHAR,URL da fonte de origem,Metadado de carga,Manifesto das fontes
+loaded_at,fonte/bruta,TIMESTAMP,Momento de carga do registro,Metadado de ingestão,Desempate determinístico
+numero,fonte/bruta,VARCHAR,Número do contrato,Fonte Comprasnet,Completude/desempate
+processo,fonte/bruta,VARCHAR,Processo administrativo associado,Fonte Comprasnet,Completude/desempate
+orgao_nome,fonte/bruta,VARCHAR,Órgão contratante,Fonte Comprasnet,Completude
+unidade_codigo,fonte/bruta,VARCHAR,Código da unidade contratante,Fonte Comprasnet,Completude
+fornecedor_nome,fonte/bruta,VARCHAR,Fornecedor/contratada,Fonte Comprasnet,Completude
+objeto,fonte/bruta,VARCHAR,Objeto textual do contrato,Fonte Comprasnet,Classificação DEMO
+informacao_complementar,fonte/bruta,VARCHAR,Informação complementar,Fonte Comprasnet,Indicadores textuais
+fundamento_legal,fonte/bruta,VARCHAR,Fundamento legal textual,Fonte Comprasnet,Indicadores textuais
+data_assinatura,fonte/bruta,VARCHAR,Data de assinatura recebida da fonte,Fonte Comprasnet,Série temporal
+vigencia_inicio,fonte/bruta,VARCHAR,Início da vigência,Fonte Comprasnet,Robustez por duração
+vigencia_fim,fonte/bruta,VARCHAR,Fim da vigência,Fonte Comprasnet,Robustez por duração
+valor_inicial,fonte/bruta,VARCHAR/NUMERIC,Valor inicial contratual,Fonte Comprasnet,Série financeira principal
+valor_global,fonte/bruta,VARCHAR/NUMERIC,Valor global informado,Fonte Comprasnet,Sensibilidade/robustez
+valor_acumulado,fonte/bruta,VARCHAR/NUMERIC,Valor acumulado informado,Fonte Comprasnet,Completude
+situacao,fonte/bruta,VARCHAR,Situação do contrato,Fonte Comprasnet,Completude/desempate
+objeto_analitico,derivada S0,VARCHAR,Objeto canônico ou recuperado de snapshot anterior,COALESCE do objeto canônico com último objeto válido,Classificação DEMO
+origem_objeto,derivada S0,VARCHAR,Origem do objeto analítico,CANONICO ou SNAPSHOT_ANTERIOR,Auditoria da recuperação
+txt_norm,derivada S0,VARCHAR,Texto do objeto em minúsculas e sem acentos,LOWER + strip_accents,Classificador textual
+demo_v22,derivada S0,BOOLEAN,Classificação preliminar DEMO,Regras textuais V22,Etapa intermediária
+demo_v23,derivada S0,BOOLEAN,Classificação DEMO após exclusões V23,Regras textuais V23,Etapa intermediária
+demo_v24,derivada S0,BOOLEAN,Classificação V24 antes de exceções finais,Regras textuais V24,Etapa intermediária
+demo_v24_final,derivada S0,BOOLEAN,Classificação final DEMO,V24 + exceções finais,Define os 16.899 DEMO
+texto_analitico,derivada S0,VARCHAR,Objeto + informação complementar + fundamento legal normalizados,LOWER + strip_accents + CONCAT_WS,Busca textual
+mencao_cfa_cra,derivada S0,BOOLEAN,Menção textual a CFA/CRA ou nomes dos conselhos,Regex/expressões textuais,Indicador de visibilidade regulatória
+candidato_acao_afirmativa,derivada S0,BOOLEAN,Ocorrência textual candidata a ação afirmativa,Regex de reserva/cota/ação afirmativa + grupos-alvo,Triagem para confirmação contextual
+rotulo_final_validacao,verificação S1,VARCHAR,Rótulo final (assistido por IA),"DEMO, NAO_DEMO ou INCONCLUSIVO",Verificação assistida de setembro
+classe_algoritmo,verificação S1,BOOLEAN,Classe prevista pelo algoritmo,demo_v24_final,Matriz de confusão
+resultado,verificação S1,VARCHAR,TP/FP/FN/TN/INCONCLUSIVO,Cruzamento rótulo x algoritmo,Métricas de validação
+ano_assinatura,derivada S2,INTEGER,Ano da assinatura,YEAR(data_assinatura_date),Série anual
+mes_assinatura,derivada S2,DATE,Mês da assinatura,"DATE_TRUNC('month', data_assinatura_date)",Junção com IPCA
+indice_ipca_assinatura,derivada S2,DOUBLE,Índice IPCA do mês da assinatura,governance.ipca_mensal,Correção monetária
+indice_ipca_base,derivada S2,DOUBLE,Índice IPCA de agosto/2026,governance.ipca_mensal,Base de preços
+fator_correcao_ipca,derivada S2,DOUBLE,Fator de atualização,indice_base / indice_mes_assinatura,Correção monetária
+valor_inicial_real_ago2026,derivada S2,NUMERIC,Valor inicial em R$ de ago/2026,valor_inicial × fator IPCA,Série financeira principal
+valor_global_real_ago2026,derivada S2,NUMERIC,Valor global em R$ de ago/2026,valor_global × fator IPCA,Sensibilidade
+duracao_dias,derivada S2,INTEGER,Duração da vigência em dias,DATE_DIFF + 1,Robustez anualizada
+origem_correcao_classificacao,derivada S0,VARCHAR,Identifica aplicação da correção de qualidade documentada,CLASSIFICACAO_V24_QUALIDADE_CORRIGIDA para 16 contratos adjudicados,Auditoria e reprodutibilidade da classificação final
+categoria (S3),derivada S3,VARCHAR,Categoria da referência a medida de inclusão,"Leitura assistida por IA, a conferir",Tabela 2
+categoria (S4),revisão S4,VARCHAR,"A, B, C ou D",Revisão de registros públicos,Cenários de valores
+valor_registrado,revisão S4,DECIMAL,valor_inicial no snapshot,Snapshot,Conferência
+valor_documentado,revisão S4,DECIMAL,Valor sustentado por documento ou histórico (A e B),Comprasnet Contratos,Série principal
+evidencia,revisão S4,VARCHAR,Justificativa da categoria,Revisão assistida por IA,Auditoria
+historico_url / data_consulta,revisão S4,VARCHAR/DATE,Endereço e data da consulta,API pública,Auditoria
+cenario,derivada S4,VARCHAR,"S0, S1 ou S2",S4,Tabela 1
+valor_real,derivada S4,DOUBLE,Valor inicial do cenário em R$ de ago/2026,valor x fator IPCA,Figura 2
+"cenario (A, B, C)",derivada S4B,VARCHAR,"Originais, 9 correções documentais ou 16 correções",S4B,Tabela 1
+"variacao_*_pct, ano_maior_*, alta_continua_2021_2024",derivada S4B,NUMERIC/BOOLEAN,Indicadores de consistência das conclusões,S4B,Seção 4.1
+item / valor,derivada S5,VARCHAR,Número citado no artigo,S5,Seções 3.1 e 4.1

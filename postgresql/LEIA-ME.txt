@@ -1,0 +1,330 @@
+﻿=====================================================================
+   PROJETO BENITES  -  LEIA-ME (comece por aqui)
+=====================================================================
+
+
+1. O QUE É ISSO, EM POUCAS PALAVRAS
+---------------------------------------------------------------------
+O governo federal publica na internet uma lista de todos os contratos
+que ele faz com empresas (quem contratou, qual empresa, quanto custa,
+até quando vale...). Esses dados vêm em arquivos gigantes que não dá
+para abrir direito no Excel.
+
+Esta pasta serve para colocar tudo isso dentro de um "banco de dados",
+que é como um Excel muito mais forte: guarda milhões de linhas e
+permite fazer perguntas rápidas, por exemplo:
+
+   - "Quais contratos vencem nos próximos 90 dias?"
+   - "Quanto o governo gastou com a empresa X?"
+   - "Quais são os maiores contratos de cada órgão?"
+
+O programa que guarda esse banco de dados se chama POSTGRESQL (é
+gratuito).
+
+
+2. O QUE VOCÊ PRECISA
+---------------------------------------------------------------------
+ - Um computador com Windows 10 ou 11.
+ - Internet (para instalar o PostgreSQL e baixar os dados, se ainda não tiver).
+ - Cerca de 10 GB livres no disco (os dados são grandes).
+ - Uns 20 a 30 minutos, na maior parte só esperando.
+
+Os dados do governo ficam na pasta "dados". Se ela estiver vazia, o
+INSTALAR_TUDO baixa tudo sozinho (precisa de internet, são ~1,7 GB e demora
+mais uns minutos). Se ela já estiver cheia, não baixa nada.
+
+
+3. PASSO A PASSO (é só um clique)
+---------------------------------------------------------------------
+   a) Dê dois cliques no arquivo:   INSTALAR_TUDO.bat
+
+   b) Ele faz tudo sozinho, nesta ordem:
+        1. Instala o PostgreSQL (só se o seu computador ainda não tiver);
+        2. Baixa os dados do governo (só se a pasta "dados" estiver
+           vazia ou incompleta);
+        3. Cria o banco e coloca os dados dentro.
+
+   c) Fique de olho em dois momentos:
+
+      - Se o Windows perguntar se você permite alterações no
+        computador: clique em SIM. (Isso só acontece quando ele precisa
+        instalar o PostgreSQL. Abre uma janela nova: continue por lá.)
+
+      - Se ele pedir uma SENHA:
+          * PostgreSQL NOVO (sendo instalado agora): invente uma senha,
+            digite e digite de novo para confirmar. Ao digitar, nada
+            aparece na tela - é normal.
+            ** ANOTE ESSA SENHA EM UM PAPEL. **
+          * PostgreSQL que já existia no computador: digite a senha
+            que foi definida quando ele foi instalado.
+
+   d) AGORA É SÓ ESPERAR. Vai passar bastante texto na tela. Leva de 5
+      a 20 minutos (no teste levou uns 7), mais o tempo de baixar os
+      dados (1,7 GB) se a pasta "dados" estiver vazia. NÃO FECHE A JANELA.
+
+   e) Quando aparecer em verde a palavra "Pronto!", deu tudo certo.
+      Pode apertar uma tecla para fechar.
+
+Pronto! O banco está criado e cheio de dados.
+
+Pode repetir quando quiser: se algo falhar no meio, é só dar dois
+cliques de novo (ele pula o que já está feito e refaz a carga).
+
+
+4. COMO VER OS DADOS
+---------------------------------------------------------------------
+Junto com o PostgreSQL vem um programa chamado "pgAdmin" (procure no
+menu Iniciar do Windows). É nele que se olham os dados. Na primeira
+vez, configure assim:
+
+   1. Abra o pgAdmin (ele pode pedir uma senha - é uma senha do
+      próprio pgAdmin, pode ser a mesma do PostgreSQL).
+   2. Clique com o botão direito em "Servers"  ->  Register  ->  Server.
+   3. Aba "General":      Name = Contratos
+   4. Aba "Connection":   Host name/address = localhost
+                          Port = 5432
+                          Maintenance database = comprasnet
+                          Username = comprasnet_leitura
+                          Password = comprasnet_leitura_dev
+   5. Clique em Save.
+
+Depois: Servers > Contratos > Databases > comprasnet > Schemas >
+comprasnet > Tables. Clique com o botão direito em "contratos" e
+escolha  View/Edit Data > All Rows  para ver a lista de contratos.
+
+(Esse usuário "comprasnet_leitura" só PODE OLHAR os dados, não consegue
+apagar nem estragar nada. Por isso é o mais seguro para usar no dia a
+dia.)
+
+
+5. O QUE TEM DENTRO DO BANCO (as "tabelas")
+---------------------------------------------------------------------
+Pense que cada tabela é uma planilha do Excel:
+
+   contratos            A lista de contratos (a principal). Uma linha
+                        para cada contrato.
+   historicos           Mudanças feitas nos contratos (aditivos, etc.).
+   itens                O que está sendo comprado em cada contrato.
+   cronogramas          Datas e valores das parcelas a pagar.
+   faturas              Notas fiscais enviadas pelas empresas.
+   garantias            Garantias que as empresas deram.
+   responsaveis         Os servidores que cuidam/fiscalizam o contrato.
+   prepostos            Representantes das empresas.
+   terceirizados        Funcionários terceirizados (vigilantes, etc.).
+   despesas_acessorias  Gastos extras (IPTU, taxas...).
+   empenhos             Reservas de dinheiro do governo para pagar.
+   restos_a_pagar       Reservas de anos anteriores ainda não pagas.
+   contratos_empenhos   Liga cada contrato às suas reservas de dinheiro.
+   empenhos_dwtg        Outra lista de reservas de dinheiro (ano 2024).
+
+Todas as tabelas se ligam à de "contratos" pelo número do contrato.
+
+Existem também "visões" prontas, que já fazem contas por você:
+   vw_contratos_ativos          só os contratos em vigor
+   vw_contratos_a_vencer_90d    contratos que vencem em 90 dias
+   vw_resumo_por_orgao          total por órgão do governo
+   vw_resumo_por_fornecedor     total por empresa
+
+
+6. SE ALGO DER ERRADO
+---------------------------------------------------------------------
+ "Senha incorreta" / "authentication failed"
+      -> A senha digitada não é a do PostgreSQL. Tente de novo. Se não
+         lembra a senha (PostgreSQL instalado por outra pessoa), peça
+         ajuda a quem instalou o computador.
+
+ A janela perguntou 'Permitir?' (Sim/Não)
+      -> Clique em SIM. Sem a permissão de administrador o Windows não
+         deixa instalar o PostgreSQL.
+
+ A janela fechou sozinha antes de terminar
+      -> Dê dois cliques de novo no mesmo arquivo. Pode repetir
+         quantas vezes quiser: não estraga nada, ele só recomeça.
+
+ Está demorando muito
+      -> É normal. São mais de 5 milhões de linhas. Deixe terminar.
+
+ Mensagem "Connection was reset" / "Tentativa 2 de 30"
+      -> É a internet oscilando durante o download (acontece com arquivos
+         grandes). É normal: ele tenta de novo sozinho, até 30 vezes, e
+         continua de onde parou. Só espere.
+
+ Mensagem "Nao consegui baixar..." / "Ainda faltam arquivos em 'dados'"
+      -> A internet ficou fora por muito tempo. Conecte-se e dê dois
+         cliques de novo: ele continua de onde parou (não recomeça).
+
+ Nada disso resolveu
+      -> Tire uma foto/print da janela com o erro e mande para quem
+         te passou esta pasta.
+
+
+7. O QUE CADA ITEM DA PASTA FAZ
+---------------------------------------------------------------------
+   LEIA-ME.txt                       este texto
+   INSTALAR_TUDO.bat                 (duplo clique) faz tudo sozinho
+   dados\                            os arquivos do governo (1,7 GB)
+   sistema\                          o "motor" que os dois arquivos
+                                     .bat usam. Não precisa abrir.
+
+Não apague nem mude nada dentro da pasta, e não mova os arquivos de
+lugar: eles dependem uns dos outros.
+
+
+8. PALAVRAS QUE APARECEM
+---------------------------------------------------------------------
+ Banco de dados  -> lugar organizado onde ficam guardados os dados.
+ Tabela          -> uma "planilha" dentro do banco de dados.
+ PostgreSQL      -> o programa (gratuito) que cria e guarda o banco.
+ pgAdmin         -> o programa para ENXERGAR o que tem no banco.
+ CSV             -> o formato dos arquivos do governo (dentro de "dados").
+ Carregar        -> copiar os dados dos arquivos para dentro do banco.
+ Usuário/Senha   -> o "login" para entrar no banco.
+
+
+9. OBSERVAÇÕES IMPORTANTES
+---------------------------------------------------------------------
+ - As senhas "comprasnet_app_dev" e "comprasnet_leitura_dev" são
+   simples, feitas para uso no seu próprio computador. Não use este
+   banco em servidor/internet sem trocar as senhas.
+ - Os dados são públicos (publicados pelo governo), mas incluem CNPJ
+   de empresas e alguns CPFs. Se for divulgar, tome cuidado (LGPD).
+ - Os dados do governo são atualizados de tempos em tempos. Esta
+   pasta tem a versão de julho/2026.
+
+
+=====================================================================
+10. PARA QUEM É DA TI (detalhes técnicos - quem usa só os .bat
+    NÃO precisa ler daqui para baixo)
+=====================================================================
+
+FONTE DOS DADOS
+   https://repositorio.dados.gov.br/seges/comprasnet_contratos/anual/
+   Foram usados os arquivos "*-latest.csv" da raiz. Pela listagem do
+   servidor, têm o mesmo tamanho e data dos arquivos da pasta 2026/,
+   ou seja, são o retrato atual da base (não um acúmulo de anos). As
+   pastas 2021/ a 2026/ trazem os mesmos arquivos fatiados por ano.
+
+SCRIPTS (pasta sistema\) - ordem de execução
+   tudo.ps1                    chamado pelo INSTALAR_TUDO.bat: instala o PostgreSQL se
+                               faltar e chama o instalar.ps1 (que baixa CSVs faltantes
+                               e roda 01 a 06). Parametros: -Porta, -PgBin, -SenhaPostgres
+   instalar_postgres.ps1       instala o PostgreSQL 17 via winget (pede
+                               administrador sozinho; -Versao, -Porta)
+   baixar_dados.ps1            baixa os 14 CSVs para dados\ (pula o que
+                               já está completo; baixa como .part e só
+                               vira .csv quando completo; se a conexão
+                               cair, tenta de novo até 30 vezes retomando
+                               de onde parou; sem internet, mantém o que existe)
+   instalar.ps1                confere os CSVs (baixa o que faltar/estiver incompleto) e roda
+                               01 a 06 em sequência. Acha o
+                               PostgreSQL sozinho; parâmetros: -PgBin,
+                               -Porta, -SenhaPostgres, -SenhaApp,
+                               -SenhaLeitura, -SemCarga, -SemViews
+   01_criar_usuario_e_banco    (como postgres) cria os usuários
+                               comprasnet_app (dono) e comprasnet_leitura
+                               (só SELECT), o banco "comprasnet" (UTF-8) e
+                               os schemas comprasnet (dados finais) e
+                               staging (CSV bruto, temporário)
+   02_criar_tabelas            14 tabelas finais com tipos corretos
+                               (DATE, NUMERIC(20,2)...) e chave primária
+   03_criar_staging            funções de conversão + uma tabela de
+                               staging por CSV (tudo TEXT)
+   04_carga_csv                \copy dos CSVs para o staging e depois
+                               INSERT..SELECT convertendo tipos
+                               (ON CONFLICT DO NOTHING). Antes, remove as
+                               FKs e faz TRUNCATE; por isso pode ser re-executado
+                               (o 05 recria as FKs no final).
+   05_indices_e_chaves         índices e FKs contrato_id -> contratos.id
+                               (criadas NOT VALID, ver abaixo)
+   06_views                    views de apoio (lista na seção 5, mais
+                               vw_faturamento_por_contrato e
+                               vw_empenhos_unificados)
+
+RODAR NA MÃO (a partir da pasta do projeto, onde estão dados\ e sistema\)
+   psql -h localhost -U postgres       -d postgres   -f sistema/01_criar_usuario_e_banco.sql
+   psql -h localhost -U comprasnet_app -d comprasnet -f sistema/02_criar_tabelas.sql
+   psql -h localhost -U comprasnet_app -d comprasnet -f sistema/03_criar_staging.sql
+   psql -h localhost -U comprasnet_app -d comprasnet -f sistema/04_carga_csv.sql
+   psql -h localhost -U comprasnet_app -d comprasnet -f sistema/05_indices_e_chaves.sql
+   psql -h localhost -U comprasnet_app -d comprasnet -f sistema/06_views.sql
+   Senhas no 01: -v senha_app=... -v senha_leitura=...
+   (psql 13 ou mais novo; o 04 usa caminhos relativos "dados/".)
+
+MODELO DE DADOS
+   - Quase tudo liga por contrato_id = contratos.id.
+   - id_documento_empenho = unidade + gestao + numero_empenho (ex.:
+     580003 + 00001 + 2026NE000083). Calculado em empenhos e
+     restos_a_pagar; liga com contratos_empenhos.
+   - Códigos (orgao_codigo, unidade_codigo, gestao...) são TEXT para
+     não perder zeros à esquerda.
+   - Colunas "*_id" como responsaveis.funcao_id e itens.tipo_id trazem
+     TEXTO (ex.: "Fiscal Administrativo"), não número. Nome mantido
+     igual ao do CSV.
+   - contratos.fornecedor_cnpj_cpf vem do CSV "fonecedor_cnpj_cpf_idgener"
+     (erro de digitação na fonte, corrigido).
+   - historicos.fornecedor_raw guarda o texto original (dicionário
+     Python); fornecedor_tipo/cnpj_cpf/nome são extraídos dele.
+   - Valores em NUMERIC(20,2); quantidade e valor unitário dos itens
+     com 6 casas.
+
+RESULTADO DA CARGA COMPLETA (testada com os arquivos reais, PostgreSQL
+17.6, sem erros; carga total ~7 min; banco ~4 GB com o staging)
+   contratos 207.323        cronogramas 2.575.341    faturas 554.936
+   empenhos_dwtg 566.969    empenhos 491.164         itens 474.625
+   historicos 277.075       responsaveis 162.759     contratos_empenhos 134.294
+   restos_a_pagar 121.295   terceirizados 32.381     garantias 4.322
+   prepostos 1.324          despesas_acessorias 55
+
+PONTOS DE ATENÇÃO NOS DADOS
+   - Há linhas "órfãs": cada CSV é gerado separadamente, então existem
+     filhos apontando para contratos que não estão no arquivo de
+     contratos (ex.: 234.671 de 554.936 faturas; 91.279 de 134.294
+     vínculos de empenho). Por isso as FKs são NOT VALID e NÃO devem
+     ser validadas (VALIDATE CONSTRAINT falharia). Nas análises use
+     JOIN em vez de LEFT JOIN.
+   - Empenhos: cada fonte cobre um período. empenhos = só 2026;
+     empenhos_dwtg = só 2024; contratos_empenhos aponta para empenhos
+     de 2024 (casa com empenhos_dwtg: 132.880 vínculos). Use a view
+     vw_empenhos_unificados (coluna "origem") ao ligar contrato -> empenho.
+   - 35 contratos sem data_assinatura; há vigências até 2099 ("sem
+     prazo" na origem).
+   - contratos_empenhos tem 4 pares repetidos no CSV (o primeiro fica).
+
+CONSULTAS DE EXEMPLO
+   -- 10 maiores fornecedores por valor contratado
+   SELECT * FROM vw_resumo_por_fornecedor ORDER BY valor_global_total DESC LIMIT 10;
+
+   -- contratos ativos que vencem nos próximos 90 dias
+   SELECT * FROM vw_contratos_a_vencer_90d LIMIT 50;
+
+   -- aditivos de um contrato, em ordem cronológica
+   SELECT numero, tipo, data_assinatura, vigencia_fim, valor_global
+     FROM historicos WHERE contrato_id = 429186 ORDER BY data_assinatura;
+
+   -- empenhos de um contrato (via tabela de ligação + view unificada)
+   SELECT u.origem, u.id_documento_empenho, u.data_emissao, u.credor,
+          u.valor_empenhado, u.valor_pago
+     FROM contratos_empenhos ce
+     JOIN vw_empenhos_unificados u ON u.id_documento_empenho = ce.id_documento_empenho
+    WHERE ce.contrato_id = 816 ORDER BY u.data_emissao;
+
+ATUALIZAR OS DADOS NO FUTURO
+   Apague os CSVs de dados\, rode sistema\baixar_dados.ps1 (ele considera
+   completo o arquivo cujo tamanho coincide) e depois rode de novo o 04
+   e o 05 (o 04 remove as FKs e faz TRUNCATE + recarga; o 05 recria as FKs).
+
+LIMPEZA / RECOMEÇO
+   Liberar espaço depois de conferir a carga (como comprasnet_app):
+      DROP SCHEMA staging CASCADE;     -- para recarregar, rode 01 e 03 de novo
+   Apagar tudo (como postgres, banco postgres):
+      DROP DATABASE comprasnet;  DROP ROLE comprasnet_app;  DROP ROLE comprasnet_leitura;
+
+PROBLEMAS COMUNS (TI)
+   - "could not open file dados/...csv": o 04 foi rodado fora da pasta
+     do projeto, ou faltam CSVs.
+   - "invalid input syntax for type ...": valor fora do padrão num CSV
+     novo; a mensagem diz a coluna. Procure o valor com SELECT DISTINCT
+     na tabela de staging correspondente.
+   - Em Linux, se o CREATE DATABASE do 01 reclamar de locale/encoding,
+     acrescente LC_COLLATE e LC_CTYPE com o locale UTF-8 do servidor.
+     (Não testado: o teste foi feito só no Windows.)
