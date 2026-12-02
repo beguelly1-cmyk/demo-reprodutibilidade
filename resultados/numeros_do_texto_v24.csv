@@ -1,0 +1,11 @@
+item,valor
+linhas_sem_id,97
+ids_distintos_antes_da_deduplicacao,712582
+registros_depois_da_deduplicacao,712582
+demo_sem_data,45
+demo_sem_data_com_data_valida_em_outro_arquivo,17
+demo_assinados_30032023_a_09072026,8886
+demo_assinados_18062025_a_09072026,2672
+triagem_valores_a_partir_de_10_milhoes,734
+triagem_valores_total_consultado,832
+valor_global_2022_dois_maiores_pct_do_total,94.1

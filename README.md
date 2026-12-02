@@ -1,4 +1,4 @@
-﻿# Reprodutibilidade — base DEMO/Comprasnet (v24)
+# Reprodutibilidade — base DEMO/Comprasnet (v24)
 
 Scripts SQL (DuckDB), dados auxiliares e documentação do estudo sobre cláusulas de ações afirmativas em contratos federais. **Este repositório não contém o snapshot dos dados do Comprasnet**: contém o método para refazê-lo e conferi-lo.
 
@@ -8,6 +8,7 @@ Scripts SQL (DuckDB), dados auxiliares e documentação do estudo sobre cláusul
 |---|---|
 | `execucao/` | scripts `S00` a `S5`, IPCA mensal, revisão de valores e amostra de setembro. **Rode os scripts a partir desta pasta**: eles leem os CSVs pelo caminho relativo. |
 | `documentacao/` | dicionário de dados e resultados esperados. |
+| `resultados/` | tabelas derivadas, sem texto livre nem dados de fornecedores: identificadores dos 16.899 contratos DEMO, valores por cenário (A, B, C), séries anuais, resumos, métricas da verificação de setembro, 21 registros de medidas de inclusão, log do pipeline e linhas por arquivo anual. Permitem conferir os números do artigo sem refazer a base. |
 | `postgresql/` | scripts da base relacional complementar (PostgreSQL 17). |
 
 ## Como reproduzir
@@ -45,7 +46,7 @@ Sensibilidade à deduplicação, em **outro** banco vazio: `S00`, `S0_sensibilid
 ## Limites da reprodução
 
 - O snapshot de referência foi congelado em 22/09/2026. Fontes administrativas são atualizadas: **uma nova coleta pode não gerar arquivos idênticos e, portanto, nem os mesmos números**. A reprodução é do método; a conferência exata exige o arquivo original.
-- O snapshot não é distribuído porque contém dados pessoais em campos de texto livre.
+- O snapshot não é distribuído porque os arquivos de origem contêm dados pessoais em campos de texto livre (nomes, matrículas e telefones de agentes públicos). Os dados são os mesmos do portal de dados abertos, de onde podem ser obtidos; o snapshot é mantido pelos autores.
 - O classificador DEMO v24 não passou por validação humana independente documentada. Ver as limitações no artigo.
 - `execucao/amostra_setembro_v24.csv` traz o texto de objetos de contratos públicos; segundo os autores, não contém dados pessoais.
 

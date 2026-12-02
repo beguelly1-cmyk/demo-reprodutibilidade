@@ -1,0 +1,3 @@
+metrica,escopo,sucesso,total,percentual,ic95_inferior,ic95_superior
+PRECISAO_PPV,Estrato predito DEMO,132,148,89.189,83.16,93.235
+NPV,Estrato predito nao-DEMO amostrado,119,145,82.069,75.023,87.459
